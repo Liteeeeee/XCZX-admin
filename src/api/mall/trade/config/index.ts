@@ -10,6 +10,7 @@ export interface ConfigVO {
   brokerageWithdrawMinPrice: number
   brokerageFrozenDays: number
   brokerageWithdrawTypes: string
+  deliveryTime?: string
 }
 
 // 查询交易中心配置详情

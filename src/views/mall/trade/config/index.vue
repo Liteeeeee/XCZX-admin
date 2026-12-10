@@ -70,6 +70,19 @@
           <el-form-item label="启用门店自提" prop="deliveryPickUpEnabled">
             <el-switch v-model="formData.deliveryPickUpEnabled" style="user-select: none" />
           </el-form-item>
+          <el-form-item label="配送时效" prop="deliveryTime">
+            <el-input
+              v-model="formData.deliveryTime"
+              class="!w-md"
+              clearable
+              maxlength="200"
+              show-word-limit
+              placeholder="请输入配送时效，如：48小时内发货，3-5天送达"
+            />
+            <el-text class="w-full" size="small" type="info">
+              展示给用户的配送时效说明
+            </el-text>
+          </el-form-item>
         </el-tab-pane>
         <!-- 分销 -->
         <el-tab-pane label="分销">
@@ -217,6 +230,7 @@ const formData = ref({
   deliveryExpressFreeEnabled: false,
   deliveryExpressFreePrice: 0,
   deliveryPickUpEnabled: false,
+  deliveryTime: '',
   brokerageEnabled: false,
   brokerageEnabledCondition: undefined,
   brokerageBindMode: undefined,
