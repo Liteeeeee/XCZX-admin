@@ -107,6 +107,36 @@
               指定分销：仅可在后台手动设置推广员
             </el-text>
           </el-form-item>
+          <el-form-item label="绑定有效期限" prop="brokerageBindValidDuration">
+            <el-input-number
+              v-model="bindValidDuration"
+              :min="0"
+              :precision="0"
+              :controls="false"
+              class="!w-xs"
+              placeholder="请输入数值"
+            />
+            <el-select v-model="bindValidDurationUnit" class="!w-100px ml-8px">
+              <el-option
+                v-for="unit in BIND_VALID_DURATION_UNITS"
+                :key="unit.value"
+                :label="unit.label"
+                :value="unit.value"
+              />
+            </el-select>
+            <el-text class="w-full" size="small" type="info">
+              分销关系绑定的有效期限，单位支持 小时 / 天 / 月 / 年
+            </el-text>
+          </el-form-item>
+          <el-form-item label="解绑条件" prop="brokerageBindRequireSignals">
+            <el-checkbox-group v-model="formData.brokerageBindRequireSignals">
+              <el-checkbox :value="1">操作</el-checkbox>
+              <el-checkbox :value="2">订单</el-checkbox>
+            </el-checkbox-group>
+            <el-text class="w-full" size="small" type="info">
+              满足任意一项即可解绑：有效期限内没有操作（访问、登录等），或没有下单
+            </el-text>
+          </el-form-item>
           <el-form-item label="分销关系绑定" prop="brokerageBindMode">
             <el-radio-group v-model="formData.brokerageBindMode">
               <el-radio
@@ -223,6 +253,17 @@ const message = useMessage() // 消息弹窗
 
 const formLoading = ref(false) // 表单的加载中：1）修改时的数据加载；2）提交的按钮禁用
 const formRef = ref()
+
+// 绑定有效期限：单位为 小时/天/月/年，提交时与数值拼接为 "7d" 形式
+const BIND_VALID_DURATION_UNITS = [
+  { label: '小时', value: 'h' },
+  { label: '天', value: 'd' },
+  { label: '月', value: 'm' },
+  { label: '年', value: 'y' }
+]
+const bindValidDuration = ref<number>()
+const bindValidDurationUnit = ref('d')
+
 const formData = ref({
   id: null,
   afterSaleRefundReasons: [],
@@ -234,6 +275,7 @@ const formData = ref({
   brokerageEnabled: false,
   brokerageEnabledCondition: undefined,
   brokerageBindMode: undefined,
+  brokerageBindRequireSignals: [],
   brokeragePosterUrls: [],
   brokerageFirstPercent: 0,
   brokerageSecondPercent: 0,
@@ -275,6 +317,10 @@ const submitForm = async () => {
     // 金额放大
     data.deliveryExpressFreePrice = data.deliveryExpressFreePrice * 100
     data.brokerageWithdrawMinPrice = data.brokerageWithdrawMinPrice * 100
+    // 绑定有效期限：数字 + 单位拼接
+    data.brokerageBindValidDuration = bindValidDuration.value
+      ? `${bindValidDuration.value}${bindValidDurationUnit.value}`
+      : undefined
     await ConfigApi.saveTradeConfig(data)
     message.success('保存成功')
   } finally {
@@ -292,6 +338,12 @@ const getConfig = async () => {
       // 金额缩小
       formData.value.deliveryExpressFreePrice = data.deliveryExpressFreePrice / 100
       formData.value.brokerageWithdrawMinPrice = data.brokerageWithdrawMinPrice / 100
+      // 解绑条件，后端可能未返回
+      formData.value.brokerageBindRequireSignals = data.brokerageBindRequireSignals || []
+      // 绑定有效期限：拆分数字与单位
+      const duration = /^(\d+)([hdmy])$/.exec(data.brokerageBindValidDuration || '')
+      bindValidDuration.value = duration ? Number(duration[1]) : undefined
+      bindValidDurationUnit.value = duration ? duration[2] : 'd'
     }
   } finally {
     formLoading.value = false
