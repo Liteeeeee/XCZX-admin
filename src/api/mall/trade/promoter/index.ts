@@ -119,3 +119,144 @@ export const deletePromoterTeam = async (id: number) => {
 export const setPromoterTeamLeader = async (id: number, leaderId: number) => {
   return await request.put({ url: `/trade/promoter-team/set-leader`, data: { id, leaderId } })
 }
+
+// ======================= 推广团队组 =======================
+
+export interface PromoterTeamGroupTeamVO {
+  id: number
+  teamCode?: string
+  name?: string
+  status?: number
+}
+
+export interface PromoterTeamGroupVO {
+  id?: number
+  code?: string
+  name: string
+  adminUserId: number
+  adminName?: string
+  teamCount?: number
+  status: number
+  remark?: string
+  createTime?: string
+  /** 组内团队列表，仅详情接口返回 */
+  teams?: PromoterTeamGroupTeamVO[]
+}
+
+export interface PromoterTeamGroupPageReqVO {
+  name?: string
+  adminUserId?: number
+  status?: number
+  pageNo: number
+  pageSize: number
+}
+
+// 分页查询团队组
+export const getPromoterTeamGroupPage = async (params: PromoterTeamGroupPageReqVO) => {
+  return await request.get({ url: `/trade/promoter-team-group/page`, params })
+}
+
+// 查询团队组详情
+export const getPromoterTeamGroup = async (id: number) => {
+  return await request.get({ url: `/trade/promoter-team-group/get?id=` + id })
+}
+
+// 创建团队组（绑定管理员与团队）
+export const createPromoterTeamGroup = async (data: PromoterTeamGroupVO) => {
+  return await request.post({ url: `/trade/promoter-team-group/create`, data })
+}
+
+// 更新团队组
+export const updatePromoterTeamGroup = async (data: PromoterTeamGroupVO) => {
+  return await request.put({ url: `/trade/promoter-team-group/update`, data })
+}
+
+// 删除团队组
+export const deletePromoterTeamGroup = async (id: number) => {
+  return await request.delete({ url: `/trade/promoter-team-group/delete?id=` + id })
+}
+
+// 获取可绑定的团队列表（剔除已被其他组绑定的团队；编辑时传 excludeGroupId）
+export const getPromoterTeamGroupAvailableTeamList = async (params?: {
+  name?: string
+  teamCode?: string
+  status?: number
+  excludeGroupId?: number
+}) => {
+  return await request.get({ url: `/trade/promoter-team-group/available-team-list`, params })
+}
+
+// ======================= 推广团队组 - 数据统计 =======================
+
+/**
+ * 单团队统计明细。不同指标接口返回的字段不同，这里统一承接。
+ * 注意：后端 OpenAPI 仅声明了 salesAmount，其余指标字段名以实际返回为准。
+ */
+export interface PromoterTeamGroupStatsTeamVO {
+  teamCode?: string
+  teamName?: string
+  memberCount?: number
+  boundPromoterCount?: number
+  orderCount?: number
+  salesAmount?: number
+  customerCount?: number
+}
+
+export interface PromoterTeamGroupStatsReqVO {
+  /** 团队编号列表 */
+  teamCodes: string[]
+  /** 统计开始时间，yyyy-MM-dd HH:mm:ss 或 yyyy-MM-dd */
+  startTime: string
+  /** 统计结束时间，yyyy-MM-dd HH:mm:ss 或 yyyy-MM-dd */
+  endTime: string
+  /** 排序字段：仅 base-stats 生效，支持 boundPromoterCount（默认）/ memberCount */
+  sortField?: string
+  /** 排序方向：asc / desc（默认 desc） */
+  sortOrder?: 'asc' | 'desc'
+}
+
+export interface PromoterTeamGroupBaseStatsVO {
+  teamCount: number
+  memberCount: number
+  boundPromoterCount: number
+  teams?: PromoterTeamGroupStatsTeamVO[]
+}
+
+export interface PromoterTeamGroupOrderStatsVO {
+  teamCount: number
+  orderCount: number
+  teams?: PromoterTeamGroupStatsTeamVO[]
+}
+
+export interface PromoterTeamGroupSalesStatsVO {
+  teamCount: number
+  /** 分销金额总计（分） */
+  salesAmount: number
+  teams?: PromoterTeamGroupStatsTeamVO[]
+}
+
+export interface PromoterTeamGroupCustomerStatsVO {
+  teamCount: number
+  customerCount: number
+  teams?: PromoterTeamGroupStatsTeamVO[]
+}
+
+// 基础指标（团队数、团队成员数、绑定分销员人数）
+export const getPromoterTeamGroupBaseStats = async (params: PromoterTeamGroupStatsReqVO) => {
+  return await request.get({ url: `/trade/promoter-team-group/base-stats`, params })
+}
+
+// 分销订单统计
+export const getPromoterTeamGroupOrderStats = async (params: PromoterTeamGroupStatsReqVO) => {
+  return await request.get({ url: `/trade/promoter-team-group/order-stats`, params })
+}
+
+// 分销金额统计（金额单位为分）
+export const getPromoterTeamGroupSalesStats = async (params: PromoterTeamGroupStatsReqVO) => {
+  return await request.get({ url: `/trade/promoter-team-group/sales-stats`, params })
+}
+
+// 客户统计
+export const getPromoterTeamGroupCustomerStats = async (params: PromoterTeamGroupStatsReqVO) => {
+  return await request.get({ url: `/trade/promoter-team-group/customer-stats`, params })
+}
