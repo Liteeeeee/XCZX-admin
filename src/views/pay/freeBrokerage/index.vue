@@ -20,6 +20,15 @@
               class="!w-240px"
             />
           </el-form-item>
+          <el-form-item label="手机号" prop="mobile">
+            <el-input
+              v-model="accountQueryParams.mobile"
+              placeholder="请输入用户手机号"
+              clearable
+              @keyup.enter="handleAccountQuery"
+              class="!w-240px"
+            />
+          </el-form-item>
           <el-form-item label="用户类型" prop="userType">
             <el-select
               v-model="accountQueryParams.userType"
@@ -78,6 +87,15 @@
             <el-input
               v-model="recordQueryParams.userId"
               placeholder="请输入用户编号"
+              clearable
+              @keyup.enter="handleRecordQuery"
+              class="!w-240px"
+            />
+          </el-form-item>
+          <el-form-item label="手机号" prop="mobile">
+            <el-input
+              v-model="recordQueryParams.mobile"
+              placeholder="请输入用户手机号"
               clearable
               @keyup.enter="handleRecordQuery"
               class="!w-240px"
@@ -279,6 +297,7 @@ const accountQueryParams = reactive({
   pageNo: 1,
   pageSize: 10,
   userId: undefined,
+  mobile: undefined,
   userType: undefined,
   createTime: []
 })
@@ -316,6 +335,7 @@ const recordQueryParams = reactive({
   pageNo: 1,
   pageSize: 10,
   userId: undefined,
+  mobile: undefined,
   bizType: undefined,
   createTime: []
 })
@@ -350,6 +370,7 @@ const resetRecordQuery = () => {
 /** 查看指定用户的流水 */
 const handleViewRecord = (userId: number) => {
   recordQueryParams.userId = userId
+  recordQueryParams.mobile = undefined
   recordQueryParams.pageNo = 1
   activeTab.value = 'record'
   getRecordList()
