@@ -4,8 +4,25 @@ import { cloneDeep } from 'lodash-es'
 import remainingRouter from '@/router/modules/remaining'
 import { flatMultiLevelRoutes, generateRoute } from '@/utils/routerHelper'
 import { CACHE_KEY, useCache } from '@/hooks/web/useCache'
+import { useUserStoreWithOut } from '@/store/modules/user'
 
 const { wsCache } = useCache()
+
+/**
+ * 超级管理员（super_admin）不展示的菜单，按组件名（componentName）匹配。
+ * 说明：芋道超管默认拥有全部菜单，无法通过菜单授权屏蔽，故在生成动态路由时过滤。
+ */
+const SUPER_ADMIN_HIDDEN_COMPONENTS = ['PromoterTeamGroupMyData']
+
+/** 递归过滤掉超级管理员不展示的菜单 */
+const filterMenusForSuperAdmin = (
+  menus: AppCustomRouteRecordRaw[]
+): AppCustomRouteRecordRaw[] =>
+  menus
+    .filter((menu) => !SUPER_ADMIN_HIDDEN_COMPONENTS.includes(menu.componentName || ''))
+    .map((menu) =>
+      menu.children?.length ? { ...menu, children: filterMenusForSuperAdmin(menu.children) } : menu
+    )
 
 export interface PermissionState {
   routers: AppRouteRecordRaw[]
@@ -38,6 +55,10 @@ export const usePermissionStore = defineStore('permission', {
         const roleRouters = wsCache.get(CACHE_KEY.ROLE_ROUTERS)
         if (roleRouters) {
           res = roleRouters as AppCustomRouteRecordRaw[]
+        }
+        // 超级管理员：过滤掉仅面向业务人员的菜单
+        if (useUserStoreWithOut().roles.includes('super_admin')) {
+          res = filterMenusForSuperAdmin(res)
         }
         const routerMap: AppRouteRecordRaw[] = generateRoute(res)
         // 动态路由，404一定要放到最后面
