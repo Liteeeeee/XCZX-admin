@@ -134,6 +134,7 @@
     >
       <el-table-column label="编号" align="center" prop="id" width="80px" />
       <el-table-column label="用户编号" align="center" prop="userId" />
+      <el-table-column label="手机号" align="center" prop="mobile" width="140px" />
       <el-table-column label="用户类型" align="center" prop="userType">
         <template #default="scope">
           <dict-tag :type="DICT_TYPE.USER_TYPE" :value="scope.row.userType" />
@@ -186,6 +187,7 @@
       <el-table-column label="编号" align="center" prop="id" width="80px" />
       <el-table-column label="流水号" align="center" prop="no" width="180px" />
       <el-table-column label="用户编号" align="center" prop="userId" />
+      <el-table-column label="手机号" align="center" prop="mobile" width="140px" />
       <el-table-column label="业务分类" align="center" prop="bizType">
         <template #default="{ row }">
           <el-tag :type="getBizTypeTag(row.bizType)">{{
@@ -193,8 +195,18 @@
           }}</el-tag>
         </template>
       </el-table-column>
-      <el-table-column label="业务编号" align="center" prop="bizId">
-        <template #default="{ row }">{{ row.bizId || '-' }}</template>
+      <el-table-column label="关联订单号" align="center" prop="orderNo" width="180px">
+        <template #default="{ row }">{{ row.orderNo || '-' }}</template>
+      </el-table-column>
+      <el-table-column label="订单金额" align="center" prop="orderPayPrice">
+        <template #default="{ row }">
+          {{ row.orderPayPrice != null ? fenToYuan(row.orderPayPrice) + ' 元' : '-' }}
+        </template>
+      </el-table-column>
+      <el-table-column label="下单时间" align="center" prop="orderCreateTime" width="180px">
+        <template #default="{ row }">
+          {{ row.orderCreateTime ? dateFormatter(row, {}, row.orderCreateTime) : '-' }}
+        </template>
       </el-table-column>
       <el-table-column label="流水说明" align="center" prop="title" />
       <el-table-column label="变动金额" align="center" prop="price">
