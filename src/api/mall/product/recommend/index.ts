@@ -2,7 +2,8 @@ import request from '@/config/axios'
 
 export interface RecommendVO {
   id?: number
-  skuId: number
+  skuId?: number // SKU 编号（创建时 skuIds 为空则必填；更新时必填）
+  skuIds?: number[] // SKU 编号集合（批量创建，可为空；为空时走单个 skuId）
   skuPicUrl?: string
   spuName?: string
   spuPicUrl?: string
