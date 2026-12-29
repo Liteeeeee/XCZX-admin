@@ -12,6 +12,7 @@ export interface PromoterVO {
   bindCount?: number
   effectiveCount?: number
   remark?: string
+  adminUserCreated?: boolean // 是否已创建系统用户
   createTime?: string
 }
 
@@ -133,7 +134,9 @@ export interface PromoterTeamGroupVO {
   id?: number
   code?: string
   name: string
-  adminUserId: number
+  promoterId?: number // 团队成员ID（推广员ID）
+  promoterName?: string // 团队成员姓名
+  adminUserId?: number // 绑定的系统用户ID
   adminName?: string
   teamCount?: number
   status: number
@@ -145,6 +148,7 @@ export interface PromoterTeamGroupVO {
 
 export interface PromoterTeamGroupPageReqVO {
   name?: string
+  promoterId?: number
   adminUserId?: number
   status?: number
   pageNo: number

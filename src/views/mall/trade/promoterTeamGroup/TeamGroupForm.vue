@@ -11,24 +11,24 @@
         <el-input v-model="formData.name" placeholder="请输入组名称" clearable />
       </el-form-item>
 
-      <el-form-item label="绑定管理员" prop="adminUserId">
+      <el-form-item label="绑定管理员" prop="promoterId">
         <el-select
-          v-model="formData.adminUserId"
-          placeholder="请选择管理员"
+          v-model="formData.promoterId"
+          placeholder="请选择成员"
           clearable
           filterable
           class="w-full"
-          @change="handleAdminChange"
+          @change="handlePromoterChange"
         >
           <el-option
-            v-for="item in adminList"
+            v-for="item in promoterList"
             :key="item.id"
-            :label="item.nickname"
+            :label="item.name ? `${item.name}（${item.mobile}）` : item.mobile"
             :value="item.id"
           />
         </el-select>
         <el-text class="w-full" size="small" type="info">
-          一个管理员只能绑定一个团队组，重复选择会被拦截
+          一个成员只能绑定一个团队组，重复选择会被拦截
         </el-text>
       </el-form-item>
 
@@ -85,7 +85,6 @@
 import { ref, reactive } from 'vue'
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
 import * as PromoterApi from '@/api/mall/trade/promoter'
-import * as UserApi from '@/api/system/user'
 
 const message = useMessage() // 消息弹窗
 
@@ -95,13 +94,13 @@ const formLoading = ref(false) // 表单的加载中
 const formType = ref('') // 表单的类型：create - 新增；update - 修改
 const formRef = ref() // 表单 Ref
 
-const adminList = ref<UserApi.UserVO[]>([]) // 管理员列表
+const promoterList = ref<PromoterApi.PromoterVO[]>([]) // 可绑定的推广员（成员）列表
 const teamList = ref<PromoterApi.PromoterTeamGroupTeamVO[]>([]) // 可绑定的团队列表
 
 const formData = reactive({
   id: undefined as number | undefined,
   name: '',
-  adminUserId: undefined as number | undefined,
+  promoterId: undefined as number | undefined,
   teamIds: [] as number[],
   status: 0,
   remark: ''
@@ -109,7 +108,7 @@ const formData = reactive({
 
 const formRules = reactive({
   name: [{ required: true, message: '组名称不能为空', trigger: 'blur' }],
-  adminUserId: [{ required: true, message: '绑定管理员不能为空', trigger: 'change' }],
+  promoterId: [{ required: true, message: '绑定管理员不能为空', trigger: 'change' }],
   teamIds: [
     {
       required: true,
@@ -122,28 +121,38 @@ const formRules = reactive({
   status: [{ required: true, message: '状态不能为空', trigger: 'change' }]
 })
 
-/** 判断管理员是否已绑定团队组（一个人只能有一个组，编辑时排除自身） */
-const isAdminBound = async (adminUserId: number) => {
+/** 判断成员是否已绑定团队组（一个成员只能有一个组，编辑时排除自身） */
+const isPromoterBound = async (promoterId: number) => {
   const data = await PromoterApi.getPromoterTeamGroupPage({
-    adminUserId,
+    promoterId,
     pageNo: 1,
     pageSize: 1
   })
   return (data?.list || []).some((item: PromoterApi.PromoterTeamGroupVO) => item.id !== formData.id)
 }
 
-/** 选择管理员时实时校验 */
-const handleAdminChange = async (adminUserId: number) => {
-  if (!adminUserId) return
+/** 选择成员时实时校验 */
+const handlePromoterChange = async (promoterId: number) => {
+  if (!promoterId) return
   formLoading.value = true
   try {
-    if (await isAdminBound(adminUserId)) {
-      message.warning('该管理员已绑定团队组，一个管理员只能绑定一个团队组')
-      formData.adminUserId = undefined
+    if (await isPromoterBound(promoterId)) {
+      message.warning('该成员已绑定团队组，一个成员只能绑定一个团队组')
+      formData.promoterId = undefined
     }
   } finally {
     formLoading.value = false
   }
+}
+
+/** 加载可绑定的推广员（成员）列表，仅取已创建系统用户的成员 */
+const loadPromoterList = async () => {
+  const data = await PromoterApi.getPromoterPage({
+    adminUserCreated: true,
+    pageNo: 1,
+    pageSize: 100
+  })
+  promoterList.value = data?.list || []
 }
 
 /** 加载可绑定的团队列表 */
@@ -161,9 +170,9 @@ const open = async (type: string, id?: number) => {
   formType.value = type
   resetForm()
 
-  // 加载管理员列表
-  if (adminList.value.length === 0) {
-    adminList.value = await UserApi.getSimpleUserList()
+  // 加载推广员（成员）列表
+  if (promoterList.value.length === 0) {
+    await loadPromoterList()
   }
 
   // 修改时，回填数据
@@ -173,7 +182,7 @@ const open = async (type: string, id?: number) => {
       const data = await PromoterApi.getPromoterTeamGroup(id)
       formData.id = data.id
       formData.name = data.name
-      formData.adminUserId = data.adminUserId
+      formData.promoterId = data.promoterId
       formData.teamIds = (data.teams || []).map((team: PromoterApi.PromoterTeamGroupTeamVO) => team.id)
       formData.status = data.status ?? 0
       formData.remark = data.remark || ''
@@ -196,16 +205,16 @@ const submitForm = async () => {
 
   formLoading.value = true
   try {
-    // 提交前兜底校验：该管理员是否已绑定其他团队组
-    if (formData.adminUserId && (await isAdminBound(formData.adminUserId))) {
-      message.warning('该管理员已绑定团队组，一个管理员只能绑定一个团队组')
+    // 提交前兜底校验：该成员是否已绑定其他团队组
+    if (formData.promoterId && (await isPromoterBound(formData.promoterId))) {
+      message.warning('该成员已绑定团队组，一个成员只能绑定一个团队组')
       return
     }
 
     const submitData: PromoterApi.PromoterTeamGroupVO = {
       id: formData.id,
       name: formData.name,
-      adminUserId: formData.adminUserId!,
+      promoterId: formData.promoterId!,
       teamIds: formData.teamIds,
       status: formData.status,
       remark: formData.remark
@@ -231,7 +240,7 @@ const resetForm = () => {
   Object.assign(formData, {
     id: undefined,
     name: '',
-    adminUserId: undefined,
+    promoterId: undefined,
     teamIds: [],
     status: 0,
     remark: ''

@@ -107,6 +107,7 @@
             推广码
           </el-button>
           <el-button
+            v-if="!scope.row.adminUserCreated"
             link
             type="primary"
             @click="handleCreateAccount(scope.row.id)"

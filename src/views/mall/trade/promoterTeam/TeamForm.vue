@@ -88,13 +88,7 @@ const open = async (type: string, id?: number) => {
   formType.value = type
   resetForm()
 
-  if (promoterList.value.length === 0) {
-    // 简化处理：获取前200个推广员供选择，如有更多建议改用搜索分页
-    const res = await PromoterApi.getPromoterPage({ pageNo: 1, pageSize: 200 })
-    promoterList.value = res.list || []
-  }
-
-  // 修改时，设置数据
+  // 编辑时：先取团队详情，再按团队编号加载该团队下的推广员，作为主管人员候选
   if (id) {
     formLoading.value = true
     try {
@@ -104,9 +98,19 @@ const open = async (type: string, id?: number) => {
       formData.leaderId = data.leaderId
       formData.status = data.status ?? 0
       formData.remark = data.remark || ''
+
+      // 按团队编号筛选该团队下的推广员
+      const res = await PromoterApi.getPromoterPage({
+        teamCode: data.teamCode,
+        pageNo: 1,
+        pageSize: 200
+      })
+      promoterList.value = res.list || []
     } finally {
       formLoading.value = false
     }
+  } else {
+    promoterList.value = []
   }
 }
 defineExpose({ open }) // 提供 open 方法，用于打开弹窗
