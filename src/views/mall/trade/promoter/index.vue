@@ -112,8 +112,7 @@
             type="primary"
             @click="handleCreateAccount(scope.row.id)"
             :loading="createAccountLoading[scope.row.id]"
-          >
-            创建 CRM 用户
+            >激活 CRM 用户
           </el-button>
           <el-button
             link
@@ -121,7 +120,7 @@
             @click="openForm('update', scope.row.id)"
             v-hasPermi="['trade:promoter:update']"
           >
-            修改地区/信息
+            编辑
           </el-button>
           <el-button
             link
