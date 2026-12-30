@@ -89,7 +89,7 @@ import * as PromoterApi from '@/api/mall/trade/promoter'
 const message = useMessage() // 消息弹窗
 
 const dialogVisible = ref(false) // 弹窗的是否展示
-const dialogTitle = ref('创建团队组') // 弹窗的标题
+const dialogTitle = ref('创建省总') // 弹窗的标题
 const formLoading = ref(false) // 表单的加载中
 const formType = ref('') // 表单的类型：create - 新增；update - 修改
 const formRef = ref() // 表单 Ref
@@ -166,7 +166,7 @@ const loadTeamList = async () => {
 /** 打开弹窗 */
 const open = async (type: string, id?: number) => {
   dialogVisible.value = true
-  dialogTitle.value = type === 'create' ? '创建团队组' : '编辑团队组'
+  dialogTitle.value = type === 'create' ? '创建省总' : '编辑省总'
   formType.value = type
   resetForm()
 
@@ -183,7 +183,9 @@ const open = async (type: string, id?: number) => {
       formData.id = data.id
       formData.name = data.name
       formData.promoterId = data.promoterId
-      formData.teamIds = (data.teams || []).map((team: PromoterApi.PromoterTeamGroupTeamVO) => team.id)
+      formData.teamIds = (data.teams || []).map(
+        (team: PromoterApi.PromoterTeamGroupTeamVO) => team.id
+      )
       formData.status = data.status ?? 0
       formData.remark = data.remark || ''
     } finally {
@@ -222,10 +224,10 @@ const submitForm = async () => {
 
     if (formType.value === 'create') {
       await PromoterApi.createPromoterTeamGroup(submitData)
-      message.success('创建团队组成功')
+      message.success('创建省总成功')
     } else {
       await PromoterApi.updatePromoterTeamGroup(submitData)
-      message.success('修改团队组成功')
+      message.success('修改省总成功')
     }
 
     dialogVisible.value = false

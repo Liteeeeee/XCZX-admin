@@ -7,10 +7,10 @@
       :inline="true"
       label-width="68px"
     >
-      <el-form-item label="组名称" prop="name">
+      <el-form-item label="省名称" prop="name">
         <el-input
           v-model="queryParams.name"
-          placeholder="请输入组名称"
+          placeholder="请输入省总名称"
           clearable
           @keyup.enter="handleQuery"
           class="!w-240px"
@@ -51,7 +51,7 @@
           @click="openForm('create')"
           v-hasPermi="['trade:promoter-team-group:create']"
         >
-          <Icon icon="ep:plus" class="mr-5px" /> 创建团队组
+          <Icon icon="ep:plus" class="mr-5px" /> 创建省总
         </el-button>
       </el-form-item>
     </el-form>
@@ -59,8 +59,8 @@
 
   <ContentWrap>
     <el-table v-loading="loading" :data="list">
-      <el-table-column label="组编码" align="center" prop="code" width="120" />
-      <el-table-column label="组名称" align="center" prop="name" min-width="140" />
+      <el-table-column label="省编码" align="center" prop="code" width="120" />
+      <el-table-column label="省名称" align="center" prop="name" min-width="140" />
       <el-table-column label="业务员姓名" align="center" prop="promoterName" min-width="120">
         <template #default="scope">
           <span v-if="scope.row.promoterName">{{ scope.row.promoterName }}</span>
