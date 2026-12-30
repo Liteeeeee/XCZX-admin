@@ -7,8 +7,8 @@
       label-width="110px"
       v-loading="formLoading"
     >
-      <el-form-item label="组名称" prop="name">
-        <el-input v-model="formData.name" placeholder="请输入组名称" clearable />
+      <el-form-item label="省总名称" prop="name">
+        <el-input v-model="formData.name" placeholder="请输入省总名称" clearable />
       </el-form-item>
 
       <el-form-item label="绑定管理员" prop="promoterId">
@@ -107,7 +107,7 @@ const formData = reactive({
 })
 
 const formRules = reactive({
-  name: [{ required: true, message: '组名称不能为空', trigger: 'blur' }],
+  name: [{ required: true, message: '省总名称不能为空', trigger: 'blur' }],
   promoterId: [{ required: true, message: '绑定管理员不能为空', trigger: 'change' }],
   teamIds: [
     {
