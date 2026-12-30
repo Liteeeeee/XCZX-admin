@@ -136,12 +136,15 @@ export interface PromoterTeamGroupVO {
   name: string
   promoterId?: number // 团队成员ID（推广员ID）
   promoterName?: string // 团队成员姓名
+  promoterMobile?: string // 团队成员手机号
   adminUserId?: number // 绑定的系统用户ID
   adminName?: string
   teamCount?: number
   status: number
   remark?: string
   createTime?: string
+  /** 团队编号列表，创建/更新时提交 */
+  teamIds?: number[]
   /** 组内团队列表，仅详情接口返回 */
   teams?: PromoterTeamGroupTeamVO[]
 }

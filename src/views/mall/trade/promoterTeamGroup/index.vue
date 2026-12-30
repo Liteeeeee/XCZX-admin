@@ -61,6 +61,13 @@
     <el-table v-loading="loading" :data="list">
       <el-table-column label="组编码" align="center" prop="code" width="120" />
       <el-table-column label="组名称" align="center" prop="name" min-width="140" />
+      <el-table-column label="业务员姓名" align="center" prop="promoterName" min-width="120">
+        <template #default="scope">
+          <span v-if="scope.row.promoterName">{{ scope.row.promoterName }}</span>
+          <span v-else class="text-gray-400">无</span>
+        </template>
+      </el-table-column>
+      <el-table-column label="手机号" align="center" prop="promoterMobile" min-width="130" />
       <el-table-column label="绑定管理员" align="center" prop="adminName" min-width="120">
         <template #default="scope">
           <span v-if="scope.row.adminName">{{ scope.row.adminName }}</span>
