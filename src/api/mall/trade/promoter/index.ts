@@ -152,6 +152,7 @@ export interface PromoterTeamGroupVO {
 export interface PromoterTeamGroupPageReqVO {
   name?: string
   promoterId?: number
+  promoterName?: string
   adminUserId?: number
   status?: number
   pageNo: number

@@ -16,21 +16,14 @@
           class="!w-240px"
         />
       </el-form-item>
-      <el-form-item label="管理员" prop="adminUserId">
-        <el-select
-          v-model="queryParams.adminUserId"
-          placeholder="请选择管理员"
+      <el-form-item label="管理员" prop="promoterName">
+        <el-input
+          v-model="queryParams.promoterName"
+          placeholder="请输入管理员姓名"
           clearable
-          filterable
+          @keyup.enter="handleQuery"
           class="!w-240px"
-        >
-          <el-option
-            v-for="item in adminList"
-            :key="item.id"
-            :label="item.nickname"
-            :value="item.id"
-          />
-        </el-select>
+        />
       </el-form-item>
       <el-form-item label="状态" prop="status">
         <el-select v-model="queryParams.status" placeholder="请选择状态" clearable class="!w-240px">
@@ -61,7 +54,7 @@
     <el-table v-loading="loading" :data="list">
       <el-table-column label="省编码" align="center" prop="code" width="120" />
       <el-table-column label="省名称" align="center" prop="name" min-width="140" />
-      <el-table-column label="业务员姓名" align="center" prop="promoterName" min-width="120">
+      <el-table-column label="管理员姓名" align="center" prop="promoterName" min-width="120">
         <template #default="scope">
           <span v-if="scope.row.promoterName">{{ scope.row.promoterName }}</span>
           <span v-else class="text-gray-400">无</span>
@@ -133,7 +126,6 @@ import { ref, reactive, onMounted } from 'vue'
 import { DICT_TYPE, getIntDictOptions } from '@/utils/dict'
 import { dateFormatter } from '@/utils/formatTime'
 import * as PromoterApi from '@/api/mall/trade/promoter'
-import * as UserApi from '@/api/system/user'
 import TeamGroupForm from './TeamGroupForm.vue'
 
 defineOptions({ name: 'PromoterTeamGroup' })
@@ -144,12 +136,11 @@ const { t } = useI18n() // 国际化
 const loading = ref(true) // 列表的加载中
 const total = ref(0) // 列表的总条数
 const list = ref<PromoterApi.PromoterTeamGroupVO[]>([]) // 列表数据
-const adminList = ref<UserApi.UserVO[]>([]) // 管理员列表
 const queryParams = reactive({
   pageNo: 1,
   pageSize: 10,
   name: undefined as string | undefined,
-  adminUserId: undefined as number | undefined,
+  promoterName: undefined as string | undefined,
   status: undefined as number | undefined
 })
 const queryFormRef = ref() // 搜索的表单
@@ -222,6 +213,5 @@ const handleDelete = async (id: number) => {
 /** 初始化 **/
 onMounted(async () => {
   getList()
-  adminList.value = await UserApi.getSimpleUserList()
 })
 </script>
