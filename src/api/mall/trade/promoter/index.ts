@@ -121,7 +121,7 @@ export const setPromoterTeamLeader = async (id: number, leaderId: number) => {
   return await request.put({ url: `/trade/promoter-team/set-leader`, data: { id, leaderId } })
 }
 
-// ======================= 推广团队组 =======================
+// ======================= 推广省总 =======================
 
 export interface PromoterTeamGroupTeamVO {
   id: number
@@ -158,27 +158,27 @@ export interface PromoterTeamGroupPageReqVO {
   pageSize: number
 }
 
-// 分页查询团队组
+// 分页查询省总
 export const getPromoterTeamGroupPage = async (params: PromoterTeamGroupPageReqVO) => {
   return await request.get({ url: `/trade/promoter-team-group/page`, params })
 }
 
-// 查询团队组详情
+// 查询省总详情
 export const getPromoterTeamGroup = async (id: number) => {
   return await request.get({ url: `/trade/promoter-team-group/get?id=` + id })
 }
 
-// 创建团队组（绑定管理员与团队）
+// 创建省总（绑定管理员与团队）
 export const createPromoterTeamGroup = async (data: PromoterTeamGroupVO) => {
   return await request.post({ url: `/trade/promoter-team-group/create`, data })
 }
 
-// 更新团队组
+// 更新省总
 export const updatePromoterTeamGroup = async (data: PromoterTeamGroupVO) => {
   return await request.put({ url: `/trade/promoter-team-group/update`, data })
 }
 
-// 删除团队组
+// 删除省总
 export const deletePromoterTeamGroup = async (id: number) => {
   return await request.delete({ url: `/trade/promoter-team-group/delete?id=` + id })
 }
@@ -193,7 +193,7 @@ export const getPromoterTeamGroupAvailableTeamList = async (params?: {
   return await request.get({ url: `/trade/promoter-team-group/available-team-list`, params })
 }
 
-// ======================= 推广团队组 - 数据统计 =======================
+// ======================= 推广省总 - 数据统计 =======================
 
 /**
  * 单团队统计明细。不同指标接口返回的字段不同，这里统一承接。

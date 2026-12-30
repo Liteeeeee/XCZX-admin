@@ -189,7 +189,7 @@ const handleStatusChange = async (row: PromoterApi.PromoterTeamGroupVO) => {
   const status = row.status!
   try {
     const text = status === 0 ? '开启' : '禁用'
-    await message.confirm(`确认要${text}团队组"${row.name}"吗?`)
+    await message.confirm(`确认要${text}省总"${row.name}"吗?`)
     const detail = await PromoterApi.getPromoterTeamGroup(row.id!)
     await PromoterApi.updatePromoterTeamGroup({
       id: detail.id,

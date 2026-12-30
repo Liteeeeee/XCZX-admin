@@ -7,10 +7,10 @@
       :inline="true"
       label-width="80px"
     >
-      <el-form-item label="团队组" prop="teamGroupId">
+      <el-form-item label="省总" prop="teamGroupId">
         <el-select
           v-model="queryParams.teamGroupId"
-          placeholder="请选择团队组"
+          placeholder="请选择省总"
           clearable
           filterable
           class="!w-260px"
@@ -87,7 +87,7 @@ defineOptions({ name: 'PromoterTeamGroupData' })
 const message = useMessage() // 消息弹窗
 
 const loading = ref(false) // 数据加载中
-const groupList = ref<PromoterApi.PromoterTeamGroupVO[]>([]) // 团队组下拉数据
+const groupList = ref<PromoterApi.PromoterTeamGroupVO[]>([]) // 省总下拉数据
 const list = ref<PromoterApi.PromoterTeamGroupStatsTeamVO[]>([]) // 单团队明细
 const queryFormRef = ref() // 搜索的表单
 
@@ -126,12 +126,13 @@ const pick = (item: any, keys: string[]) => {
 
 const formatNum = (val?: number) => (val === undefined || val === null ? '-' : val)
 
-const formatAmount = (val?: number) => (val === undefined || val === null ? '-' : `￥${fenToYuan(val)}`)
+const formatAmount = (val?: number) =>
+  val === undefined || val === null ? '-' : `￥${fenToYuan(val)}`
 
 /** 查询数据 */
 const getData = async () => {
   if (!queryParams.teamGroupId) {
-    message.warning('请选择团队组')
+    message.warning('请选择省总')
     return
   }
   if (!queryParams.createTime || queryParams.createTime.length !== 2) {
@@ -140,12 +141,14 @@ const getData = async () => {
   }
   loading.value = true
   try {
-    // 1. 取团队组下的团队编号
+    // 1. 取省总下的团队编号
     const group = await PromoterApi.getPromoterTeamGroup(queryParams.teamGroupId)
     const groupTeams = group.teams || []
-    const teamCodes = groupTeams.map((team) => team.teamCode).filter((code): code is string => !!code)
+    const teamCodes = groupTeams
+      .map((team) => team.teamCode)
+      .filter((code): code is string => !!code)
     if (teamCodes.length === 0) {
-      message.warning('该团队组下暂无团队，无法统计')
+      message.warning('该省总下暂无团队，无法统计')
       list.value = []
       summary.value = {
         teamCount: 0,

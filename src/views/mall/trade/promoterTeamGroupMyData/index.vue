@@ -41,7 +41,7 @@
   <!-- 单团队明细 -->
   <ContentWrap title="单团队明细">
     <el-table v-loading="loading" :data="list">
-      <el-table-column label="所属团队组" align="center" prop="teamGroupName" width="160" />
+      <el-table-column label="所属省总" align="center" prop="teamGroupName" width="160" />
       <el-table-column label="团队编号" align="center" prop="teamCode" width="140" />
       <el-table-column label="团队名称" align="center" prop="teamName" min-width="140" />
       <el-table-column label="团队成员数" align="center" prop="memberCount" width="120">
@@ -129,7 +129,7 @@ const resetSummary = () => {
   }
 }
 
-/** 查询本人所属团队组下的全部团队编号，并记录 teamCode -> 团队组名 */
+/** 查询本人所属省总下的全部团队编号，并记录 teamCode -> 省总名 */
 const getMyTeamCodes = async () => {
   const userId = userStore.getUser.id
   const data = await PromoterApi.getPromoterTeamGroupPage({
@@ -158,7 +158,7 @@ const getMyTeamCodes = async () => {
   return { teamCodes, teamGroupMap }
 }
 
-/** 查询本人的团队组数据 */
+/** 查询本人的省总数据 */
 const getData = async () => {
   if (!queryParams.createTime || queryParams.createTime.length !== 2) {
     message.warning('请选择统计时间')
@@ -166,10 +166,10 @@ const getData = async () => {
   }
   loading.value = true
   try {
-    // 1. 取本人所属团队组下的全部团队编号
+    // 1. 取本人所属省总下的全部团队编号
     const { teamCodes, teamGroupMap } = await getMyTeamCodes()
     if (teamCodes.length === 0) {
-      message.warning('您名下暂无可统计的团队组或团队')
+      message.warning('您名下暂无可统计的省总或团队')
       list.value = []
       resetSummary()
       return
@@ -199,7 +199,10 @@ const getData = async () => {
     }
 
     // 4. 合并单团队明细（以 base-stats 的顺序为准）
-    const rowMap = new Map<string, PromoterApi.PromoterTeamGroupStatsTeamVO & { teamGroupName?: string }>()
+    const rowMap = new Map<
+      string,
+      PromoterApi.PromoterTeamGroupStatsTeamVO & { teamGroupName?: string }
+    >()
     const ensureRow = (team: PromoterApi.PromoterTeamGroupStatsTeamVO) => {
       const code = team.teamCode || ''
       if (!rowMap.has(code)) {

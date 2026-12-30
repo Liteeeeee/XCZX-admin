@@ -28,7 +28,7 @@
           />
         </el-select>
         <el-text class="w-full" size="small" type="info">
-          一个成员只能绑定一个团队组，重复选择会被拦截
+          一个成员只能绑定一个省总，重复选择会被拦截
         </el-text>
       </el-form-item>
 
@@ -49,7 +49,7 @@
           />
         </el-select>
         <el-text class="w-full" size="small" type="info">
-          仅展示未被其他团队组绑定的团队，可多选
+          仅展示未被其他省总绑定的团队，可多选
         </el-text>
       </el-form-item>
 
@@ -121,7 +121,7 @@ const formRules = reactive({
   status: [{ required: true, message: '状态不能为空', trigger: 'change' }]
 })
 
-/** 判断成员是否已绑定团队组（一个成员只能有一个组，编辑时排除自身） */
+/** 判断成员是否已绑定省总（一个成员只能有一个组，编辑时排除自身） */
 const isPromoterBound = async (promoterId: number) => {
   const data = await PromoterApi.getPromoterTeamGroupPage({
     promoterId,
@@ -137,7 +137,7 @@ const handlePromoterChange = async (promoterId: number) => {
   formLoading.value = true
   try {
     if (await isPromoterBound(promoterId)) {
-      message.warning('该成员已绑定团队组，一个成员只能绑定一个团队组')
+      message.warning('该成员已绑定省总，一个成员只能绑定一个省总')
       formData.promoterId = undefined
     }
   } finally {
@@ -207,9 +207,9 @@ const submitForm = async () => {
 
   formLoading.value = true
   try {
-    // 提交前兜底校验：该成员是否已绑定其他团队组
+    // 提交前兜底校验：该成员是否已绑定其他省总
     if (formData.promoterId && (await isPromoterBound(formData.promoterId))) {
-      message.warning('该成员已绑定团队组，一个成员只能绑定一个团队组')
+      message.warning('该成员已绑定省总，一个成员只能绑定一个省总')
       return
     }
 
