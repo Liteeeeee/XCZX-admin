@@ -187,7 +187,7 @@ const handleStatusChange = async (row: PromoterApi.PromoterTeamGroupVO) => {
     await PromoterApi.updatePromoterTeamGroup({
       id: detail.id,
       name: detail.name,
-      adminUserId: detail.adminUserId,
+      promoterId: detail.promoterId,
       teamIds: (detail.teams || []).map((team) => team.id),
       status,
       remark: detail.remark

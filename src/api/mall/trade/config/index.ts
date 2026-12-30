@@ -14,6 +14,10 @@ export interface ConfigVO {
   deliveryExpressFreePrice: number
   deliveryPickUpEnabled: boolean
   deliveryTime?: string
+  /** 售后退货地址 */
+  afterSaleReturnAddress?: string
+  /** 售后退货联系电话 */
+  afterSaleReturnMobile?: string
   /** 绑定的有效期限，格式：数字+单位，单位 h(小时) / d(天) / m(月) / y(年)，如 "7d" */
   brokerageBindValidDuration?: string
   /** 解绑的条件：1-操作 2-订单 */

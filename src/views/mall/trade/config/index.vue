@@ -48,6 +48,25 @@
               />
             </el-select>
           </el-form-item>
+          <el-form-item label="售后地址" prop="afterSaleReturnAddress">
+            <el-input
+              v-model="formData.afterSaleReturnAddress"
+              class="!w-md"
+              clearable
+              maxlength="200"
+              show-word-limit
+              placeholder="请输入售后地址"
+            />
+          </el-form-item>
+          <el-form-item label="售后联系人" prop="afterSaleReturnMobile">
+            <el-input
+              v-model="formData.afterSaleReturnMobile"
+              class="!w-md"
+              clearable
+              maxlength="20"
+              placeholder="请输入售后联系人"
+            />
+          </el-form-item>
         </el-tab-pane>
         <!-- 配送 -->
         <el-tab-pane label="配送">
@@ -268,6 +287,8 @@ const formData = ref({
   id: null,
   afterSaleRefundReasons: [],
   afterSaleReturnReasons: [],
+  afterSaleReturnAddress: '',
+  afterSaleReturnMobile: '',
   deliveryExpressFreeEnabled: false,
   deliveryExpressFreePrice: 0,
   deliveryPickUpEnabled: false,
@@ -340,6 +361,9 @@ const getConfig = async () => {
       formData.value.brokerageWithdrawMinPrice = data.brokerageWithdrawMinPrice / 100
       // 解绑条件，后端可能未返回
       formData.value.brokerageBindRequireSignals = data.brokerageBindRequireSignals || []
+      // 售后地址 / 联系人，后端可能未返回
+      formData.value.afterSaleReturnAddress = data.afterSaleReturnAddress || ''
+      formData.value.afterSaleReturnMobile = data.afterSaleReturnMobile || ''
       // 绑定有效期限：拆分数字与单位
       const duration = /^(\d+)([hdmy])$/.exec(data.brokerageBindValidDuration || '')
       bindValidDuration.value = duration ? Number(duration[1]) : undefined
